@@ -11,8 +11,7 @@ A small desktop app that shows live weather from OpenWeatherMap.
   - weather icons downloaded once and cached in the icons folder
 
 Before it can fetch real weather you need a free API key from
-openweathermap.org. Paste it into API_KEY below, or set the
-environment variable OWM_API_KEY.
+openweathermap.org. Set it as the environment variable OWM_API_KEY.
 
 Run it with:        python app.py
 Offline preview:    python app.py --sample
@@ -21,32 +20,33 @@ The checks live in: python checks.py
 
 import json
 import os
+import re
 import sys
 
 # ----------------------------------------------------------------------
 # 1. Settings
 # ----------------------------------------------------------------------
-# Paste your free key from openweathermap.org between the quotes.
-API_KEY = "PASTE_YOUR_KEY_HERE"
-
 BASE_URL = "https://api.openweathermap.org/data/2.5/"
 ICON_URL = "https://openweathermap.org/img/wn/%s@2x.png"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ICON_DIR = os.path.join(HERE, "icons")
+ICON_CODE_RE = re.compile(r"^[0-9]{2}[dn]$")
+MAX_ICON_BYTES = 2 * 1024 * 1024  # 2 MB
 
 # Keeps the icon images alive while the window is open.
 icon_images = {}
 
 
 def get_api_key():
-    """Environment variable first, then the API_KEY constant."""
+    """Return the API key from the environment only."""
     key = os.environ.get("OWM_API_KEY", "").strip()
-    if key != "":
-        return key
-    if API_KEY != "PASTE_YOUR_KEY_HERE":
-        return API_KEY
-    return ""
+    if not key:
+        raise RuntimeError(
+            "No API key found. Set the OWM_API_KEY environment variable, "
+            "or run: python app.py --sample"
+        )
+    return key
 
 
 # ----------------------------------------------------------------------
@@ -58,8 +58,14 @@ def read_current(data, units):
 
     # .get() everywhere: a real reply can be missing a section.
     main = data.get("main", {})
+    if not isinstance(main, dict):
+        main = {}
     wind = data.get("wind", {})
-    weather = data.get("weather") or [{}]
+    if not isinstance(wind, dict):
+        wind = {}
+    weather = data.get("weather")
+    if not isinstance(weather, list) or not weather or not isinstance(weather[0], dict):
+        weather = [{}]
 
     return {
         "city": data.get("name", ""),
@@ -80,6 +86,8 @@ def local_time(item, offset_seconds):
     """
     from datetime import datetime, timedelta, timezone
 
+    if not isinstance(item, dict):
+        raise ValueError("forecast item is not an object")
     if "dt" in item:
         # epoch seconds -> UTC datetime -> add the city's offset
         moment = datetime.fromtimestamp(item["dt"], tz=timezone.utc).replace(tzinfo=None)
@@ -96,13 +104,23 @@ def read_next_slots(data, count):
     """
     offset = data.get("city", {}).get("timezone", 0)
     slots = []
-    for item in data.get("list", [])[:count]:
+    raw_list = data.get("list", [])
+    if not isinstance(raw_list, list):
+        raw_list = []
+    for item in raw_list[:count]:
+        if not isinstance(item, dict):
+            raise ValueError("forecast item is not an object")
         when = local_time(item, offset)
-        weather = item.get("weather") or [{}]
+        main = item.get("main", {})
+        if not isinstance(main, dict):
+            main = {}
+        weather = item.get("weather")
+        if not isinstance(weather, list) or not weather or not isinstance(weather[0], dict):
+            weather = [{}]
         slots.append({
             "time": when.strftime("%Y-%m-%d %H:%M:%S"),
             "clock": when.strftime("%H:%M"),
-            "temp": item.get("main", {}).get("temp", 0.0),
+            "temp": main.get("temp", 0.0),
             "description": weather[0].get("description", ""),
             "icon": weather[0].get("icon", ""),
         })
@@ -117,15 +135,24 @@ def read_daily(data):
     """
     offset = data.get("city", {}).get("timezone", 0)
     days = {}
-    for item in data.get("list", []):
+    raw_list = data.get("list", [])
+    if not isinstance(raw_list, list):
+        raw_list = []
+    for item in raw_list:
+        if not isinstance(item, dict):
+            raise ValueError("forecast item is not an object")
         when = local_time(item, offset)
         date = when.strftime("%Y-%m-%d")
 
         main = item.get("main", {})
+        if not isinstance(main, dict):
+            main = {}
         temp = main.get("temp", 0.0)
         temp_min = main.get("temp_min", temp)   # some replies leave these out
         temp_max = main.get("temp_max", temp)
-        weather = item.get("weather") or [{}]
+        weather = item.get("weather")
+        if not isinstance(weather, list) or not weather or not isinstance(weather[0], dict):
+            weather = [{}]
 
         if date not in days:
             days[date] = {
@@ -167,9 +194,6 @@ def fetch_weather(city, units):
     import requests
 
     key = get_api_key()
-    if key == "":
-        raise RuntimeError("No API key yet. Paste yours at the top of app.py "
-                           "or run: python app.py --sample")
 
     common = {"q": city, "appid": key, "units": units}
 
@@ -200,11 +224,18 @@ def load_icon(icon_code):
     """Download an icon once, cache it, and return it as a tkinter image."""
     from PIL import Image, ImageTk
 
+    if not isinstance(icon_code, str) or not ICON_CODE_RE.fullmatch(icon_code):
+        return None
+
     path = ""
 
     try:
         os.makedirs(ICON_DIR, exist_ok=True)
         path = os.path.join(ICON_DIR, icon_code + ".png")
+        resolved = os.path.realpath(path)
+        icon_root = os.path.realpath(ICON_DIR)
+        if os.path.commonpath([icon_root, resolved]) != icon_root:
+            return None
 
         # An empty or zero-byte file means an earlier download failed.
         if os.path.exists(path) and os.path.getsize(path) == 0:
@@ -213,11 +244,10 @@ def load_icon(icon_code):
         if not os.path.exists(path):
             import requests
             response = requests.get(ICON_URL % icon_code, timeout=10)
-            if response.status_code == 200:
-                with open(path, "wb") as file:
-                    file.write(response.content)
-            else:
+            if response.status_code != 200 or len(response.content) > MAX_ICON_BYTES:
                 return None
+            with open(path, "wb") as file:
+                file.write(response.content)
 
         image = Image.open(path)
         photo = ImageTk.PhotoImage(image)
@@ -352,7 +382,8 @@ def build_window():
         except RuntimeError as error:
             status_label.config(text=str(error))
             return
-        except (KeyError, IndexError, TypeError, ValueError):
+        except (KeyError, IndexError, TypeError, ValueError, AttributeError,
+                OverflowError, OSError):
             # A reply we did not expect must still be a message, not a crash.
             status_label.config(text="The weather service sent a reply we could not read. "
                                      "Try again in a moment.")

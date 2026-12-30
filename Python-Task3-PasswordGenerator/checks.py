@@ -9,14 +9,14 @@ import string
 import app
 
 # ---- length is respected ---------------------------------------------
-for length in (8, 12, 20, 40):
+for length in (12, 20, 40):
     pw = app.generate_password(length, True, True, True, True)
     assert len(pw) == length, "length should be " + str(length) + " but got " + str(len(pw))
 print("OK  generated passwords have the requested length")
 
 # ---- one character from every selected type --------------------------
 for _ in range(200):
-    pw = app.generate_password(8, True, True, True, True)
+    pw = app.generate_password(12, True, True, True, True)
     assert any(c in string.ascii_uppercase for c in pw), "missing uppercase"
     assert any(c in string.ascii_lowercase for c in pw), "missing lowercase"
     assert any(c in string.digits for c in pw), "missing digit"
@@ -45,7 +45,7 @@ def must_reject(why, **kwargs):
 
 must_reject("only lowercase", length=12, use_upper=False, use_lower=True, use_digits=False, use_symbols=False)
 must_reject("no types at all", length=12, use_upper=False, use_lower=False, use_digits=False, use_symbols=False)
-must_reject("length too short", length=7, use_upper=True, use_lower=True, use_digits=False, use_symbols=False)
+must_reject("length too short", length=11, use_upper=True, use_lower=True, use_digits=False, use_symbols=False)
 print("OK  fewer than two types, or a short length, raises ValueError")
 
 # ---- strength labels --------------------------------------------------

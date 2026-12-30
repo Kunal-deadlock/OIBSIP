@@ -15,7 +15,7 @@ Built for the Oasis Infobyte internship — Python Programming track, Task 3 (Ad
 
 ## Features
 
-- Choose the password length with a spinbox (8 to 64).
+- Choose the password length with a spinbox (12 to 64).
 - Tick which character types to use: uppercase, lowercase, numbers, symbols.
 - **At least two character types must be selected** — the app refuses to generate otherwise.
 - Every generated password is guaranteed to contain at least one character from
@@ -25,7 +25,8 @@ Built for the Oasis Infobyte internship — Python Programming track, Task 3 (Ad
   misread.
 - A strength label turns green, amber or red depending on length and variety.
 - **Copy to clipboard** uses `pyperclip`; the password is also copied automatically when
-  it is generated.
+  it is generated, and the clipboard is cleared after 30 seconds if it still holds that
+  password.
 - The last 5 passwords are listed on screen for this session only — nothing is written
   to disk.
 

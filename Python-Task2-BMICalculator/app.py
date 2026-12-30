@@ -250,6 +250,11 @@ def build_window():
         if name == "":
             error_label.config(text="Please enter a name so your results can be saved.")
             return
+        if len(name) > 80 or any(ord(c) < 32 or ord(c) == 127 for c in name):
+            error_label.config(
+                text="Name must be 80 characters or fewer and cannot contain control characters."
+            )
+            return
 
         try:
             weight_kg, height_m = check_inputs(weight_entry.get(), height_entry.get())

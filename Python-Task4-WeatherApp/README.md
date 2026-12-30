@@ -31,12 +31,13 @@ Built for the Oasis Infobyte internship — Python Programming track, Task 4 (Ad
 
 1. Make a free account at https://openweathermap.org and copy your API key
    (Profile → My API keys).
-2. Paste it into `API_KEY` at the top of `app.py`, or set an environment variable:
+2. Set it as an environment variable for the current terminal only:
 
-   ```bash
-   set OWM_API_KEY=your_key_here
+   ```powershell
+   $env:OWM_API_KEY = "your_key_here"
    ```
 
+   Do not paste the key into any source file. Never commit a `.env` file.
 3. Install and run:
 
    ```bash

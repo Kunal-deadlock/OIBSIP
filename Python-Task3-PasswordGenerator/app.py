@@ -63,7 +63,7 @@ def generate_password(length, use_upper, use_lower, use_digits, use_symbols,
                       exclude_ambiguous=False):
     """
     Return a random password with the requested length.
-    Raises ValueError if the length is under 8 or fewer than
+    Raises ValueError if the length is under 12 or fewer than
     two character types were selected.
     """
     import secrets
@@ -72,8 +72,8 @@ def generate_password(length, use_upper, use_lower, use_digits, use_symbols,
 
     if len(pools) < 2:
         raise ValueError("Choose at least two character types.")
-    if length < 8:
-        raise ValueError("The password must be at least 8 characters long.")
+    if length < 12:
+        raise ValueError("The password must be at least 12 characters long.")
     if length > 64:
         raise ValueError("The longest password this app makes is 64 characters.")
 
@@ -135,7 +135,7 @@ def build_window():
 
     # -- length --
     tk.Label(window, text="Length").pack(anchor="w", padx=40)
-    length_box = tk.Spinbox(window, from_=8, to=64, width=10)
+    length_box = tk.Spinbox(window, from_=12, to=64, width=10)
     length_box.delete(0, "end")
     length_box.insert(0, "16")
     length_box.pack(anchor="w", padx=40, pady=(0, 10))
@@ -206,7 +206,8 @@ def build_window():
         # copy straight away, so the user can paste it
         copied = copy_to_clipboard(password, messagebox)
         if copied:
-            message_label.config(text="Copied to clipboard.", fg="#1a7f37")
+            schedule_clipboard_clear(window, password)
+            message_label.config(text="Copied to clipboard (clears in 30 seconds).", fg="#1a7f37")
 
         # remember it on screen (never on disk)
         history.insert(0, password)
@@ -229,6 +230,19 @@ def build_window():
     tk.Button(window, text="Copy to clipboard", width=24, command=on_copy).pack()
 
     return window
+
+
+def schedule_clipboard_clear(window, expected_text, delay_ms=30000):
+    """Clear the clipboard after delay_ms if it still holds expected_text."""
+    def clear():
+        try:
+            import pyperclip
+            if pyperclip.paste() == expected_text:
+                pyperclip.copy("")
+        except Exception:
+            pass
+
+    window.after(delay_ms, clear)
 
 
 def copy_to_clipboard(text, messagebox):
