@@ -1,0 +1,15 @@
+{
+  "city": { "name": "Pune" },
+  "list": [
+    { "dt_txt": "2026-12-13 12:00:00", "main": { "temp": 28.1, "temp_min": 27.0, "temp_max": 28.5 }, "weather": [ { "description": "clear sky", "icon": "01d" } ] },
+    { "dt_txt": "2026-12-13 15:00:00", "main": { "temp": 29.4, "temp_min": 28.6, "temp_max": 29.9 }, "weather": [ { "description": "clear sky", "icon": "01d" } ] },
+    { "dt_txt": "2026-12-13 18:00:00", "main": { "temp": 26.2, "temp_min": 25.8, "temp_max": 26.5 }, "weather": [ { "description": "few clouds", "icon": "02n" } ] },
+    { "dt_txt": "2026-12-13 21:00:00", "main": { "temp": 23.7, "temp_min": 23.1, "temp_max": 24.0 }, "weather": [ { "description": "few clouds", "icon": "02n" } ] },
+    { "dt_txt": "2026-12-14 00:00:00", "main": { "temp": 21.5, "temp_min": 21.0, "temp_max": 21.9 }, "weather": [ { "description": "broken clouds", "icon": "04n" } ] },
+    { "dt_txt": "2026-12-14 03:00:00", "main": { "temp": 20.8, "temp_min": 20.2, "temp_max": 21.1 }, "weather": [ { "description": "broken clouds", "icon": "04n" } ] },
+    { "dt_txt": "2026-12-14 12:00:00", "main": { "temp": 27.9, "temp_min": 26.8, "temp_max": 28.3 }, "weather": [ { "description": "light rain", "icon": "10d" } ] },
+    { "dt_txt": "2026-12-14 18:00:00", "main": { "temp": 24.9, "temp_min": 24.4, "temp_max": 25.2 }, "weather": [ { "description": "light rain", "icon": "10n" } ] },
+    { "dt_txt": "2026-12-15 12:00:00", "main": { "temp": 26.3, "temp_min": 25.5, "temp_max": 26.9 }, "weather": [ { "description": "overcast clouds", "icon": "04d" } ] },
+    { "dt_txt": "2026-12-15 18:00:00", "main": { "temp": 23.2, "temp_min": 22.9, "temp_max": 23.6 }, "weather": [ { "description": "overcast clouds", "icon": "04n" } ] }
+  ]
+}

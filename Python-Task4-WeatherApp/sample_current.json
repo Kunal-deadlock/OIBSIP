@@ -1,0 +1,6 @@
+{
+  "name": "Pune",
+  "main": { "temp": 27.4, "humidity": 58 },
+  "weather": [ { "description": "scattered clouds", "icon": "03d" } ],
+  "wind": { "speed": 3.1 }
+}
